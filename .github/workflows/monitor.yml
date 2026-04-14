@@ -1,0 +1,21 @@
+name: Monitor Gala40
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:  # permet de lancer manuellement pour tester
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le site
+        run: |
+          STATUS=$(curl -o /dev/null -s -w "%{http_code}" --max-time 30 https://gala40.rotaryclubabidjandeuxplateaux.org/)
+          echo "Status HTTP: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "❌ Site DOWN! Code: $STATUS"
+            exit 1
+          else
+            echo "✅ Site OK"
+          fi
